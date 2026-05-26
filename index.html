@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Summer Tasks">
+<title>Summer Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F2EE;
+  --bg2: #ECEAE5;
+  --bg3: #E3E0D9;
+  --border: #D8D4CC;
+  --text: #1A1714;
+  --text2: #6B6560;
+  --text3: #9E9890;
+  --dom: #185FA5;
+  --dom-light: #E6F1FB;
+  --dom-dark: #0C447C;
+  --isa: #0F6E56;
+  --isa-light: #E1F5EE;
+  --isa-dark: #085041;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.app { max-width: 430px; margin: 0 auto; padding-bottom: 4rem; }
+
+/* NAV */
+.nav { display: flex; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top); }
+.nav-btn { flex: 1; padding: 14px 4px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--text); }
+
+/* HEADER */
+.view { display: none; padding-top: 1.25rem; }
+.view.active { display: block; }
+.date-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 1.1rem 0.6rem; }
+.date-txt { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; }
+.day-chip { font-size: 12px; font-weight: 500; padding: 3px 11px; border-radius: 20px; background: var(--bg2); color: var(--text2); border: 1px solid var(--border); }
+.kid-header { padding: 0 1.1rem 0.4rem; }
+.kid-name { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+.kid-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* PROGRESS */
+.progress-wrap { margin: 0.6rem 1.1rem 1.1rem; }
+.progress-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.dom-fill { background: var(--dom); }
+.isa-fill { background: var(--isa); }
+
+/* SECTIONS */
+.section { margin: 0 1.1rem 1rem; }
+.section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 7px; padding-left: 2px; font-family: 'DM Mono', monospace; }
+.task-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.task-row { border-bottom: 1px solid var(--bg2); }
+.task-row:last-child { border-bottom: none; }
+
+/* TASK HEADER */
+.task-header { display: flex; align-items: center; gap: 11px; padding: 12px 14px; cursor: pointer; user-select: none; transition: background 0.1s; }
+.task-header:active { background: var(--bg); }
+.check-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: white; }
+.task-row.done .check-circle { background: var(--text); border-color: var(--text); }
+.check-svg { display: none; }
+.task-row.done .check-svg { display: block; }
+.task-main { flex: 1; min-width: 0; }
+.task-title { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.35; }
+.task-row.done .task-title { text-decoration: line-through; color: var(--text3); }
+.chevron { width: 16px; height: 16px; flex-shrink: 0; color: var(--text3); transition: transform 0.2s; }
+.task-row.open .chevron { transform: rotate(180deg); }
+
+/* STEPS */
+.steps-panel { display: none; padding: 0 14px 13px 47px; background: var(--bg); border-top: 1px solid var(--bg2); }
+.task-row.open .steps-panel { display: block; }
+.step { display: flex; gap: 9px; margin-bottom: 7px; margin-top: 10px; }
+.step-num { font-size: 11px; font-weight: 500; color: var(--text3); min-width: 16px; margin-top: 2px; font-family: 'DM Mono', monospace; }
+.step-text { font-size: 13px; color: var(--text2); line-height: 1.55; }
+.step-note { font-size: 12px; color: var(--text3); font-style: italic; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.5; }
+.done-btn { margin-top: 10px; width: 100%; padding: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; border-radius: var(--radius-sm); border: 1px solid var(--border); background: white; cursor: pointer; color: var(--text); transition: background 0.1s; }
+.done-btn:active { background: var(--bg2); }
+
+/* ROTATION BAR */
+.rotation-bar { margin: 0 1.1rem 1rem; display: flex; align-items: center; justify-content: space-between; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 13px; }
+.rot-info { font-size: 12px; color: var(--text2); }
+.rot-who { font-weight: 600; color: var(--text); }
+.flip-btn { font-size: 12px; font-family: 'DM Sans', sans-serif; padding: 5px 11px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; color: var(--text2); }
+
+/* PARENT */
+.par-card { margin: 0 1.1rem 1rem; background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.par-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.par-row:last-child { margin-bottom: 0; }
+.kid-dot-label { display: flex; align-items: center; gap: 9px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.par-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.par-right { display: flex; align-items: center; gap: 8px; }
+.par-stat { font-size: 13px; color: var(--text2); font-family: 'DM Mono', monospace; }
+.mini-bar { width: 72px; height: 3px; background: var(--bg2); border-radius: 2px; overflow: hidden; }
+.mini-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+.inc-section { padding: 0 1.1rem; }
+.inc-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 7px; font-family: 'DM Mono', monospace; }
+.inc-item { display: flex; align-items: center; gap: 9px; padding: 9px 13px; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 5px; }
+.who-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+.dom-badge { background: var(--dom-light); color: var(--dom-dark); }
+.isa-badge { background: var(--isa-light); color: var(--isa-dark); }
+.inc-text { font-size: 13px; color: var(--text); }
+.all-done { text-align: center; padding: 1.5rem; color: var(--text2); font-size: 14px; }
+.reset-btn { display: block; margin: 1.25rem auto 0; font-size: 12px; font-family: 'DM Sans', sans-serif; padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border); background: none; cursor: pointer; color: var(--text3); }
+.andy-day { text-align: center; padding: 3rem 1rem; color: var(--text2); font-size: 15px; line-height: 1.7; }
+.andy-day strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showView('dom',this)">Dominic</button>
+    <button class="nav-btn" onclick="showView('isa',this)">Isabelle</button>
+    <button class="nav-btn" onclick="showView('par',this)">Mom</button>
+  </div>
+
+  <div id="view-dom" class="view active">
+    <div class="date-bar"><span class="date-txt" id="d-date"></span><span class="day-chip" id="d-day"></span></div>
+    <div class="kid-header"><div class="kid-name">Dominic</div><div class="kid-sub" id="d-prog"></div></div>
+    <div class="progress-wrap"><div class="progress-track"><div class="progress-fill dom-fill" id="d-bar" style="width:0%"></div></div></div>
+    <div id="d-content"></div>
+  </div>
+
+  <div id="view-isa" class="view">
+    <div class="date-bar"><span class="date-txt" id="i-date"></span><span class="day-chip" id="i-day"></span></div>
+    <div class="kid-header"><div class="kid-name">Isabelle</div><div class="kid-sub" id="i-prog"></div></div>
+    <div class="progress-wrap"><div class="progress-track"><div class="progress-fill isa-fill" id="i-bar" style="width:0%"></div></div></div>
+    <div id="i-content"></div>
+  </div>
+
+  <div id="view-par" class="view">
+    <div class="date-bar"><span class="date-txt" id="p-date"></span><span class="day-chip" id="p-day"></span></div>
+    <div class="kid-header"><div class="kid-name">Overview</div></div>
+    <div class="par-card">
+      <div class="par-row">
+        <div class="kid-dot-label"><div class="dot" style="background:var(--dom)"></div><span class="par-name">Dominic</span></div>
+        <div class="par-right"><span class="par-stat" id="p-d-stat">—</span><div class="mini-bar"><div class="mini-fill dom-fill" id="p-d-bar" style="width:0%"></div></div></div>
+      </div>
+      <div class="par-row">
+        <div class="kid-dot-label"><div class="dot" style="background:var(--isa)"></div><span class="par-name">Isabelle</span></div>
+        <div class="par-right"><span class="par-stat" id="p-i-stat">—</span><div class="mini-bar"><div class="mini-fill isa-fill" id="p-i-bar" style="width:0%"></div></div></div>
+      </div>
+    </div>
+    <div class="rotation-bar">
+      <div class="rot-info">Chore week: <span class="rot-who" id="rot-label"></span></div>
+      <button class="flip-btn" onclick="flipRotation()">Swap week</button>
+    </div>
+    <div class="inc-section">
+      <div class="inc-label">Not yet done</div>
+      <div id="p-inc"></div>
+    </div>
+    <button class="reset-btn" onclick="resetDay()">Reset today</button>
+  </div>
+</div>
+
+<script>
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const now=new Date();
+const dayName=DAYS[now.getDay()];
+const isMonday=dayName==='Monday';
+const dateStr=now.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+['d-date','i-date','p-date'].forEach(id=>document.getElementById(id).textContent=dateStr);
+['d-day','i-day','p-day'].forEach(id=>document.getElementById(id).textContent=dayName);
+
+function getRotWeek(){return parseInt(localStorage.getItem('rotWeek')||'0');}
+function flipRotation(){localStorage.setItem('rotWeek',getRotWeek()+1);render();}
+const DOM_CHORE_DAYS=['Tuesday','Thursday','Saturday'];
+const ISA_CHORE_DAYS=['Wednesday','Friday','Sunday'];
+function domHasChore(){
+  const w=getRotWeek();
+  if(DOM_CHORE_DAYS.includes(dayName))return w%2===0;
+  if(ISA_CHORE_DAYS.includes(dayName))return w%2===1;
+  return false;
+}
+
+const CHORES=[
+  {title:'Clean bathroom',steps:['Put on cleaning gloves','Remove anything that doesn\'t belong','Spray sink and counter, let sit 30 sec','Wipe sink and counter with cloth','Spray toilet — lid, seat top/bottom, rim, base','Wipe toilet top to bottom','Spray inside bowl, scrub with brush, flush','Spray mirror, wipe in circles until no streaks','Sweep floor then mop or wipe with damp cloth','Replace trash bag if needed']},
+  {title:'Do the dishes',steps:['Carry all dirty dishes to the sink','Scrape leftover food off every plate into trash','Fill one side of sink with hot soapy water','Wash glasses first, then plates, then pots and pans','Rinse each item under clean running water','Place on drying rack','Dry everything and put away in the right spot','Wipe down sink and counter','Hang dish towel to dry']},
+  {title:'Clean litter boxes',steps:['Get litter scoop and a small trash bag','Scoop all clumps and waste from box 1 into bag','Level out remaining litter','Repeat for every litter box','Tie bag and take directly to outdoor trash','Add fresh litter if a box looks low','Wash hands with soap for at least 20 seconds']},
+  {title:'Sweep and vacuum',steps:['Pick up anything small from the floor first','Sweep hard floors — start in far corners, push toward door, sweep into dustpan','Vacuum carpeted areas: start at far corner, work toward door, overlap rows slightly','Run along edges of walls','Vacuum under furniture edges where you can reach','Wrap cord and return vacuum to its spot','Check dustbin — empty if full']},
+  {title:'Pick up dog poop — backyard',steps:['Get a poop bag from the roll','Walk yard in rows — don\'t miss spots','Put bag over hand like a glove, grab pile, pull bag inside-out','Tie bag shut, keep collecting','Take all bags to outdoor trash','Wash hands']}
+];
+const todayChore=CHORES[now.getDay()%CHORES.length];
+
+function domSections(){
+  const s=[];
+  s.push({label:'Daily',tasks:[
+    {title:'General tidiness',steps:['Before leaving a room, 10-second scan — anything that belongs somewhere else?','Put your own dishes in the sink immediately after eating','Put clothes in the hamper the same day you take them off','If you open something, close it. If you move something, put it back.','Check kitchen counter and table before bed — quick clean if messy','Responsibility is noticing what needs doing and doing it without being told']}
+  ]});
+  s.push({label:'Chore rotation',rotDom:true,tasks:[todayChore]});
+  if(dayName==='Wednesday'){
+    s.push({label:'Evening',tasks:[
+      {title:'Take garbage to the curb',steps:['Bring all indoor trash cans to the main bin if needed','Wheel the bin to the curb before you go to bed — not the morning of','Make sure the lid is closed','Bring the bin back in Thursday after school']}
+    ]});
+  }
+  const schedLabel=
+    (dayName==='Tuesday'||dayName==='Thursday')?'Today — tennis, cardio, writing, project':
+    dayName==='Wednesday'?'Today — tennis, mowing, coding, strength':
+    dayName==='Friday'?'Today — match play, long run, free build':
+    dayName==='Saturday'?'Today — match play, drills, MIT journal':
+    'Today — rest, plan, read';
+  const schedTasks=
+    dayName==='Wednesday'?[
+      {title:'Morning tennis',steps:['Structured practice per coach Jason\'s schedule','Early is on time']},
+      {title:'Mowing — home or grandma\'s lawn',steps:['Check yard first — pick up dog poop, sticks, toys','Check gas before starting — fill outside, never in garage','Mow from outer edge inward in overlapping rows, overlap each row ~3 inches','Mow around obstacles in a circle first, then fill straight rows','Empty grass catcher when heavy','Walk whole yard and check for missed spots when done','Wipe down mower deck, store mower correctly','Trim edges if trimmer available','Mow morning or evening — not midday. Closed-toe shoes always.','Grandma\'s lawn: text her first, stay clear of flower beds, ask if she needs anything before leaving'],note:'Grandma\'s lawn: this is a responsibility to another person — show up when you said you would.'},
+      {title:'Coding — 45 min Python or HTML',steps:['One concept, one small program — don\'t just read tutorials','Python track: variables → conditionals → loops → functions → lists/dicts → classes','HTML/CSS track: structure → CSS basics → flexbox → build tutoring site draft','Write something that actually runs. Getting stuck is the learning mechanism.']},
+      {title:'Writing — journal or tech explanation',steps:['Timer on — 10 to 20 minutes. Do not skip.','Journal: write about something that actually happened or you\'re thinking about','Tech explanation: pick something learned this week, explain to a smart 7th grader','Open a doc, write the worst possible first sentence, then write the second one']},
+      {title:'Strength training circuit',steps:['Warm up: light jog 3 min, leg swings, hip circles, arm circles, torso twists, ankle rolls, high knees, lateral shuffle','Squats — 3×12','Lateral lunges — 3×10 each leg','Push-ups — 3×15','Plank — 45 sec hold, 3 rounds','Resistance band rows or water jug rows — 3×12','Calf raises on a step — 3×20','Wrist curls — 3×15 each direction','Cool down: walk 2 min, quad stretch, hamstring, hip flexor, shoulder, wrist stretches']},
+      {title:'Tutoring project — 30 min',steps:['One specific task — not open-ended browsing','Define the problem: who does it serve, what subject, what age, what gap?','Paper prototype first: sketch pages on paper before writing code','Build with HTML/CSS — 3 pages: home, subject, contact/about','Add real content — actual practice problems, not placeholder text','Document in project journal: what did you build, learn, what would you do differently']}
+    ]:(dayName==='Tuesday'||dayName==='Thursday')?[
+      {title:'Morning tennis',steps:['Structured practice per coach Jason\'s schedule','Early is on time']},
+      {title:'Coding — 45 min, build something',steps:['Build something, not just reading','Getting stuck is the actual learning mechanism — work through it','Goal by end of summer: write a working Python program from scratch']},
+      {title:'Cardio',steps:['Alternate weeks: running week OR sprint week','Running: 2–3 miles at conversational pace — you should be able to talk','Sprint intervals: 30 sec full effort, walk 90 sec, repeat 8 times','Jump rope optional: 3 rounds of 3 min with 1 min rest','Cardio is not optional if you want to stop losing points at the end of sets']},
+      {title:'Writing — argument paragraph or AP essay practice',steps:['Timer on — 20 minutes','Pick any opinion you have about anything','Write one paragraph: state the claim, give two pieces of evidence, restate the claim','This is the core unit of AP writing — build the muscle now','After writing: does every sentence move toward your claim? If not, cut it']},
+      {title:'Tutoring project or AI deep-dive — 30–45 min',steps:['Tutoring site: one specific task forward','AI deep-dive: watch 3Blue1Brown Neural Networks, read how GPT works explainers, or run LM Studio','Goal: write a one-page paper explaining how a neural network learns, in your own words']},
+      {title:'MIT journal — one entry',steps:['5 minutes. Write one thing you did today worth remembering.','What did you build, struggle with, figure out, or notice?','This journal becomes your MIT essay material — don\'t skip it']}
+    ]:dayName==='Friday'?[
+      {title:'Tennis — informal hitting or match play',steps:['Informal hitting or full set play','Match play builds decision-making that drills cannot','Focus: split step on every shot']},
+      {title:'Mowing — if due and not done Wednesday',steps:['Check if home lawn or grandma\'s is due this week','If already done Wednesday, skip','Same rules as always']},
+      {title:'Cardio — long run or active recovery',steps:['Long run: 2–3 miles easy pace','Or active recovery: walk, swim, bike','Let your body recover while staying moving']},
+      {title:'Free build time — project',steps:['Work on whatever the project needs most right now','Refer to your project journal: what\'s the next specific thing that needs doing?']},
+      {title:'Weekly review — 15 min',steps:['What did I say I would do this week? Did I do it?','What got skipped and why?','What needs to carry over to next week?']}
+    ]:dayName==='Saturday'?[
+      {title:'Tennis — match play or informal hitting',steps:['Develop competitive instincts — play full sets, not just rallying','Points build decision-making drills cannot replace']},
+      {title:'Footwork drills and strength circuit',steps:['Split step practice — every shot = split step, 20 reps','Cone shuttle: 5 markers 3 ft apart, sprint to first back to start through all 5. Rest 60 sec. 5 rounds.','Spider drill: ball in each corner of service box + center net, sprint from baseline to each, time yourself','Side shuffle with crossover: shuffle 3 right, plant, crossover left, back — 10 rounds','Full strength circuit if not done this week']},
+      {title:'MIT journal — longer weekly entry',steps:['What did you do this week: tennis, coding, project, writing, camps?','What surprised you? What was hard? What did you figure out?','Write it like a story: context, challenge, what changed']}
+    ]:[
+      {title:'Rest — no structured project or coding',steps:['Sunday is recovery. Don\'t skip it.']},
+      {title:'Weekly planning — 15 min',steps:['Open a notebook or document — not a phone','Write this week\'s commitments: chores, tennis, camps, appointments','Write this week\'s project goals: what specific thing will be completed?','Write this week\'s writing goal: which 3 formats, on which days?','Look ahead two weeks: anything coming that needs prep now?','Review last week: what carried over? What is the pattern?']},
+      {title:'Reading — 20–30 min',steps:['Read something well-written, not just entertaining','Options: The Innovators (Isaacson), Astrophysics for People in a Hurry (Tyson), long-form Wired or The Atlantic','After reading: identify one sentence written well. Write it down. Why does it work?']}
+    ];
+  s.push({label:schedLabel,tasks:schedTasks});
+  return s;
+}
+
+function isaSections(){
+  const s=[];
+  s.push({label:'Daily',tasks:[
+    {title:'Clean her room',steps:['Pick up everything off the floor — put it where it belongs','Make the bed: fitted sheet straight, top sheet flat, blanket smooth, pillows at top','Put all dirty clothes in the hamper','Put all clean clothes folded or hung in the right spot','Wipe down dresser and nightstand with a damp cloth','Pick up any trash and put in trash can','Look around — does it look clean? Fix anything missed']},
+    {title:'Water the flowers',steps:['Check soil first — stick finger 1 inch in. Dry = water it. Still damp = skip today','Fill watering can at hose or sink','Water at the base of each plant, not on the leaves','Pour slowly until water comes out the drainage hole or soil looks dark and wet','Move to next plant and repeat','Empty any leftover water from the can','Put watering can back in its spot']},
+    {title:'Dog training — 5–10 min per dog',steps:['Fill treat pouch with small training treats','Go to backyard or a calm space — not right after meals','Work with one dog at a time, 5–10 min max per dog','Say command clearly once — sit, stay, down, come — don\'t repeat it','The moment dog does it: say "yes!" and give treat immediately','If dog doesn\'t do it: calmly help into position, then treat','End every session on a command the dog already knows','Put treats away when done','Jasper: keep his sessions to 5 minutes. Always end on sit.']}
+  ]});
+  s.push({label:'Chore rotation',rotIsa:true,tasks:[todayChore]});
+  s.push({label:'Academic',tasks:[
+    {title:'Reading — 20 min + journal',steps:['Read for 20 minutes — any book you choose','Reading journal — 3 questions after every session:','1. What happened?','2. What do I think will happen next, and why?','3. What is one word I didn\'t know — look it up, write the definition in your own words','Read aloud once a week — to a parent, sibling, or dog']},
+    {title:'Math — 15–20 min',steps:['Pick one category: multiplication/division, fractions, decimals, or geometry','Multiplication/division: pick one number 1–12, write all 12 facts + matching division facts, then 3 word problems (show all work), then 5 multi-digit problems','Fractions: draw as a rectangle first. Add same-denominator fractions. Compare on a number line. Draw equivalent fractions.','Decimals: name every digit. Line up decimal points before adding. Place on a number line 0–1.','Geometry: measure 3 objects for perimeter. Calculate area (length × width). Find and draw 3 right, 3 acute, 3 obtuse angles.']}
+  ]});
+  s.push({label:'Book writing',tasks:[
+    {title:'Book writing — one page or one chapter',steps:['Find the next unchecked chapter on your list','Read the chapter title to remind yourself what happens','Start by describing where the character is and what they\'re doing','Write what happens next — what does the character do, say, or feel?','End the chapter when that event is done or something new is about to start','Put a checkmark next to the chapter on your list','Do not go back and re-read old chapters while still writing — keep moving forward','Stuck? Write "and then" and finish that sentence. Messy is fine.']}
+  ]});
+  if(dayName==='Tuesday'){
+    s.push({label:'Cheer',tasks:[
+      {title:'Cheer — Tuesday practice 5:00–6:30pm',steps:['Get there on time','Water bottle and cheer shoes','Give full effort']}
+    ]});
+  }
+  if(dayName==='Wednesday'||dayName==='Thursday'||dayName==='Friday'){
+    s.push({label:'Conditioning',tasks:[
+      {title:'Cheer conditioning & tumbling at home — 45–50 min',steps:[
+        'WARM UP FIRST — every single time:',
+        '  Jog in place 2 min knees high, 10 jumping jacks, arm circles 10 each way, neck rolls, hip circles, quad stretch 20 sec each side, hamstring stretch 30 sec, butterfly stretch 30 sec, wrist circles',
+        'Arm/upper body: wall push-ups 3×10 → floor push-ups 3×8, plank hold 20 sec (build to 60), bear crawls 3 rounds, donkey kicks 10 reps, handstand hold against wall 10 sec (build to 30)',
+        'Back walkover: bridge from floor 5 reps hold 20 sec each, bridge rocks 10 reps, shoulder stretch on barrel 30 sec, limber on wedge 5 slow reps, back walkover on wedge 5 reps each leg — only move to flat mat when wedge feels easy',
+        'Round-off: hurdle drill alone 10 reps, cartwheel with straight legs 5 reps, hand placement drill 10 reps (fingers point BACK), full round-off 5 slow focused reps, rebound jump after every round-off',
+        'Core: hollow body hold 15 sec × 5 reps, V-ups 3×8, superman hold 10 sec × 5 reps',
+        'Basing/legs: squat to press 3×12, wall sits 30 sec (build to 60), lunge walk across mat and back 3 rounds, grip squeezes 20 each hand',
+        'COOL DOWN: slow walk 1 min, seated forward fold, figure-four stretch, child\'s pose, wrist stretches, 3 deep breaths'
+      ]}
+    ]});
+  }
+  if(dayName==='Tuesday'||dayName==='Friday'){
+    s.push({label:'Art / AI',tasks:[
+      {title:'Art project or AI lesson',steps:[
+        'Check which week of summer for your art project:',
+        'Week 1: Watercolor resist — white crayon drawing, paint over, watch it appear',
+        'Week 2: Nature print collage — collect leaves, press, paint and stamp',
+        'Week 3: Map of your book\'s world',
+        'Week 4: Character portrait',
+        'Week 5: Mandala drawing',
+        'Week 6: Pour painting rocks (do outside)',
+        'Week 7: Paper weaving',
+        'Week 8: Book cover design',
+        'AI lesson: open Claude, ask a real question, practice specific vs. vague prompts, use it for book brainstorming only — you write every word'
+      ]}
+    ]});
+  }
+  return s;
+}
+
+const stateKey='tasks_'+now.toDateString();
+let state=JSON.parse(localStorage.getItem(stateKey)||'{}');
+function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
+function tid(kid,si,ti){return kid+'_'+si+'_'+ti;}
+function toggle(id){state[id]=!state[id];saveState();render();}
+function toggleOpen(rowId){document.getElementById(rowId).classList.toggle('open');}
+
+function buildHTML(kid,sections,hasChore){
+  let html='',total=0,done=0,incomplete=[];
+  sections.forEach((sec,si)=>{
+    if(!sec.tasks||!sec.tasks.length)return;
+    if(sec.rotDom&&!hasChore)return;
+    if(sec.rotIsa&&hasChore)return;
+    html+='<div class="section"><div class="section-label">'+sec.label+'</div><div class="task-card">';
+    sec.tasks.forEach((task,ti)=>{
+      const id=tid(kid,si,ti);
+      const isDone=!!state[id];
+      const rowId='row_'+id;
+      total++;if(isDone)done++;else incomplete.push(task.title);
+      html+='<div class="task-row'+(isDone?' done':'')+'" id="'+rowId+'">';
+      html+='<div class="task-header" onclick="toggleOpen(\''+rowId+'\')">';
+      html+='<div class="check-circle" onclick="event.stopPropagation();toggle(\''+id+'\')"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+      html+='<div class="task-main"><div class="task-title">'+task.title+'</div></div>';
+      if(task.steps&&task.steps.length)html+='<svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      html+='</div>';
+      if(task.steps&&task.steps.length){
+        html+='<div class="steps-panel">';
+        task.steps.forEach((step,n)=>html+='<div class="step"><span class="step-num">'+(n+1)+'</span><span class="step-text">'+step+'</span></div>');
+        if(task.note)html+='<div class="step-note">'+task.note+'</div>';
+        html+='<button class="done-btn" onclick="toggle(\''+id+'\')">Mark '+(isDone?'incomplete':'done')+'</button>';
+        html+='</div>';
+      }
+      html+='</div>';
+    });
+    html+='</div></div>';
+  });
+  return{html,total,done,incomplete};
+}
+
+function render(){
+  document.getElementById('rot-label').textContent='Week '+(getRotWeek()%2===0?'A':'B');
+  const hasChore=domHasChore();
+
+  if(isMonday){
+    const msg='<div class="andy-day"><strong>Monday</strong>Kids are with Andy today.<br>No tasks assigned.</div>';
+    document.getElementById('d-content').innerHTML=msg;
+    document.getElementById('i-content').innerHTML=msg;
+    document.getElementById('d-prog').textContent='';
+    document.getElementById('i-prog').textContent='';
+    document.getElementById('d-bar').style.width='0%';
+    document.getElementById('i-bar').style.width='0%';
+    document.getElementById('p-d-stat').textContent='Andy\'s day';
+    document.getElementById('p-i-stat').textContent='Andy\'s day';
+    document.getElementById('p-d-bar').style.width='0%';
+    document.getElementById('p-i-bar').style.width='0%';
+    document.getElementById('p-inc').innerHTML='<div class="all-done">Kids are with Andy today.</div>';
+    return;
+  }
+
+  const dr=buildHTML('dom',domSections(),hasChore);
+  document.getElementById('d-content').innerHTML=dr.html;
+  const dp=dr.total?Math.round(dr.done/dr.total*100):0;
+  document.getElementById('d-bar').style.width=dp+'%';
+  document.getElementById('d-prog').textContent=dr.done+' of '+dr.total+' done';
+
+  const ir=buildHTML('isa',isaSections(),!hasChore);
+  document.getElementById('i-content').innerHTML=ir.html;
+  const ip=ir.total?Math.round(ir.done/ir.total*100):0;
+  document.getElementById('i-bar').style.width=ip+'%';
+  document.getElementById('i-prog').textContent=ir.done+' of '+ir.total+' done';
+
+  document.getElementById('p-d-stat').textContent=dr.done+'/'+dr.total;
+  document.getElementById('p-i-stat').textContent=ir.done+'/'+ir.total;
+  document.getElementById('p-d-bar').style.width=dp+'%';
+  document.getElementById('p-i-bar').style.width=ip+'%';
+
+  const allInc=[...dr.incomplete.map(t=>({task:t,kid:'dom'})),...ir.incomplete.map(t=>({task:t,kid:'isa'}))];
+  document.getElementById('p-inc').innerHTML=allInc.length
+    ?allInc.map(i=>'<div class="inc-item"><span class="who-badge '+(i.kid==='dom'?'dom-badge':'isa-badge')+'">'+(i.kid==='dom'?'Dominic':'Isabelle')+'</span><span class="inc-text">'+i.task+'</span></div>').join('')
+    :'<div class="all-done">All tasks complete today! 🎉</div>';
+}
+
+function showView(name,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+function resetDay(){if(confirm('Reset all of today\'s tasks?')){localStorage.removeItem(stateKey);state={};render();}}
+render();
+</script>
+</body>
+</html>
